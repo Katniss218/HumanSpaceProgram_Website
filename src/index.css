@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-space-950: #0A0A0A;
+  --color-space-900: #121212;
+  --color-space-800: #1A1A1A;
+  --color-space-700: #242424;
+  --color-space-accent: #22C55E;
+
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-logo: "Outfit", sans-serif;
+  --font-mono: "Fira Code", monospace;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-twinkle: twinkle 4s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-space-900 text-gray-300 antialiased min-h-screen;
+    background-image: 
+      linear-gradient(to right, rgba(255,255,255,0.01) 2px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.01) 2px, transparent 1px);
+    background-size: 8px 8px;
+    background-color: #121212;
+  }
+}
+
+/* Custom prose styles for the space theme */
+.prose-space {
+  --tw-prose-body: #A1A1AA;
+  --tw-prose-headings: #ffffff;
+  --tw-prose-lead: #71717A;
+  --tw-prose-links: #10b981;
+  --tw-prose-bold: #ffffff;
+  --tw-prose-counters: #52525B;
+  --tw-prose-bullets: #3F3F46;
+  --tw-prose-hr: #242424;
+  --tw-prose-quotes: #F4F4F5;
+  --tw-prose-quote-borders: #10b981;
+  --tw-prose-captions: #71717A;
+  --tw-prose-code: #ffffff;
+  --tw-prose-pre-code: #E4E4E7;
+  --tw-prose-pre-bg: #141414;
+  --tw-prose-th-borders: #3F3F46;
+  --tw-prose-td-borders: #242424;
+}
+
+.prose-space h1, .prose-space h2, .prose-space h3, .prose-space h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.prose-space code {
+  background-color: rgba(34, 197, 94, 0.1);
+  padding: 0.2em 0.4em;
+  border-radius: 0.25rem;
+  font-weight: 400;
+  font-family: var(--font-mono);
+}
+
+.prose-space pre {
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 1rem;
+}
