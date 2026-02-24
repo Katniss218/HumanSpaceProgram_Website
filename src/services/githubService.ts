@@ -68,6 +68,10 @@ export interface RepoStats {
   stars: number;
   forks: number;
   totalDownloads: number;
+  commits: number;
+  contributors: number;
+  createdAt: string;
+  lastCommitDate: string;
 }
 
 export const fetchRepoStats = async (owner: string, repo: string): Promise<RepoStats> => {
@@ -76,32 +80,87 @@ export const fetchRepoStats = async (owner: string, repo: string): Promise<RepoS
   if (cached) return cached;
 
   try {
-    const [repoResponse, releasesResponse] = await Promise.all([
+    const [repoResponse, releasesResponse, commitsResponse, contributorsResponse] = await Promise.all([
       fetch(`https://api.github.com/repos/${owner}/${repo}`),
-      fetch(`https://api.github.com/repos/${owner}/${repo}/releases`)
+      fetch(`https://api.github.com/repos/${owner}/${repo}/releases`),
+      fetch(`https://api.github.com/repos/${owner}/${repo}/commits?per_page=1`),
+      fetch(`https://api.github.com/repos/${owner}/${repo}/contributors?per_page=1&anon=true`)
     ]);
 
-    if (!repoResponse.ok || !releasesResponse.ok) throw new Error('Failed to fetch stats');
+    if (!repoResponse.ok) throw new Error('Failed to fetch repo stats');
 
     const repoData = await repoResponse.json();
-    const releasesData = await releasesResponse.json();
-
+    
+    // Calculate downloads
     let totalDownloads = 0;
-    releasesData.forEach((release: any) => {
-      release.assets.forEach((asset: any) => {
-        totalDownloads += asset.download_count;
-      });
-    });
+    if (releasesResponse.ok) {
+      const releasesData = await releasesResponse.json();
+      if (Array.isArray(releasesData)) {
+        releasesData.forEach((release: any) => {
+          release.assets.forEach((asset: any) => {
+            totalDownloads += asset.download_count;
+          });
+        });
+      }
+    }
+
+    // Estimate commits from Link header & get last commit date
+    let commits = 0;
+    let lastCommitDate = new Date().toISOString(); // Default to now if fail
+
+    if (commitsResponse.ok) {
+      const linkHeader = commitsResponse.headers.get('link');
+      if (linkHeader) {
+        const match = linkHeader.match(/page=(\d+)>; rel="last"/);
+        if (match) {
+          commits = parseInt(match[1], 10);
+        }
+      } else {
+        commits = 1; 
+      }
+
+      // Get last commit date from the first commit in the list
+      const commitsData = await commitsResponse.json();
+      if (Array.isArray(commitsData) && commitsData.length > 0) {
+        lastCommitDate = commitsData[0].commit.committer.date;
+      }
+    }
+
+    // Estimate contributors from Link header
+    let contributors = 0;
+    if (contributorsResponse.ok) {
+        const linkHeader = contributorsResponse.headers.get('link');
+        if (linkHeader) {
+          const match = linkHeader.match(/page=(\d+)>; rel="last"/);
+          if (match) {
+            contributors = parseInt(match[1], 10);
+          }
+        } else {
+            contributors = 1;
+        }
+    }
 
     const stats = {
       stars: repoData.stargazers_count,
       forks: repoData.forks_count,
-      totalDownloads
+      totalDownloads,
+      commits,
+      contributors,
+      createdAt: repoData.created_at,
+      lastCommitDate
     };
     setCached(key, stats);
     return stats;
   } catch (error) {
     console.error('Error fetching repo stats:', error);
-    return { stars: 0, forks: 0, totalDownloads: 0 };
+    return { 
+      stars: 0, 
+      forks: 0, 
+      totalDownloads: 0, 
+      commits: 0, 
+      contributors: 0, 
+      createdAt: new Date().toISOString(), 
+      lastCommitDate: new Date().toISOString() 
+    };
   }
 };

@@ -16,8 +16,8 @@ export const theme = {
     },
     text: {
       primary: 'text-white',
-      secondary: 'text-gray-400',
-      tertiary: 'text-gray-500',
+      secondary: 'text-gray-300', // Brightened from gray-400
+      tertiary: 'text-gray-400', // Brightened from gray-500
     },
     border: {
       base: 'border-white/10',
@@ -50,9 +50,9 @@ export const theme = {
       h1: 'font-display text-3xl md:text-4xl font-black uppercase tracking-tighter text-white',
       h2: 'font-display text-xl font-bold uppercase tracking-tight text-white',
       h3: 'font-display text-lg font-bold uppercase tracking-tight text-white',
-      body: 'font-sans text-sm font-light leading-relaxed text-gray-400',
-      caption: 'font-sans text-xs font-light leading-tight text-gray-500',
-      code: 'font-mono text-sm text-gray-300 bg-white/5 px-1.5 py-0.5 rounded',
+      body: 'font-sans text-sm font-normal leading-relaxed text-gray-300', // Brightened and removed 'light' weight
+      caption: 'font-sans text-xs font-normal leading-tight text-gray-400', // Brightened
+      code: 'font-mono text-sm text-gray-200 bg-white/5 px-1.5 py-0.5 rounded',
     },
     button: {
       base: 'inline-flex items-center justify-center font-bold transition-all duration-300 rounded-xl active:scale-95 disabled:opacity-50 disabled:pointer-events-none',

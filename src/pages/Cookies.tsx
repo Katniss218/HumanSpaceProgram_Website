@@ -1,7 +1,8 @@
 import React from 'react';
 import { Container } from '../components/ui/Container';
-import { PageHeader, BodyText, SubHeader } from '../components/ui/Typography';
+import { PageHeader, BodyText } from '../components/ui/Typography';
 import { Card } from '../components/ui/Card';
+import { SectionDivider } from '../components/ui/SectionDivider';
 
 const Cookies: React.FC = () => {
   return (
@@ -14,7 +15,7 @@ const Cookies: React.FC = () => {
         <Card>
           <div className="space-y-8">
             <section>
-              <SubHeader>Our Stance</SubHeader>
+              <SectionDivider title="Our Stance" />
               <BodyText className="text-lg">
                 We don't use cookies. At all.
               </BodyText>

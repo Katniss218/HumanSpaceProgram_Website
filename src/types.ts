@@ -4,12 +4,7 @@ export interface NavItem {
   icon?: React.ReactNode;
 }
 
-export interface GameFeature {
-  title: string;
-  description: string;
-  longDescription?: string;
-  icon: React.ReactNode;
-}
+
 
 export interface GalleryImage {
   id: number;
@@ -29,8 +24,20 @@ export interface DownloadOption {
   subtitle?: string;
 }
 
-export interface ChatMessage {
-  role: 'user' | 'model';
-  text: string;
-  isError?: boolean;
+export interface Pillar {
+  title: string;
+  statement: string;
+  highlights: string[];
+  details: {
+    text: string[];
+    enables: string;
+    diagram?: React.ReactNode;
+  };
+  icon: React.ReactNode;
+}
+
+export interface ComparisonItem {
+  category: string;
+  typical: { text: string; status: 'check' | 'x' | 'neutral' | 'wip' };
+  hsp: { text: string; status: 'check' | 'x' | 'neutral' | 'wip' };
 }

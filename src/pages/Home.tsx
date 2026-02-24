@@ -1,21 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Code, Heart, Zap, Rocket } from 'lucide-react';
-import { motion, useAnimation } from 'framer-motion';
+import { ArrowRight, Code, Heart, Zap, Rocket, Terminal as TerminalIcon, ChevronLeft, ChevronRight, Maximize2, X, GitCommit, Users, Calendar, Scale } from 'lucide-react';
+import { motion, useAnimation, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Container } from '../components/ui/Container';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
-import { BodyText, Clarification, SubHeader, NormalText } from '../components/ui/Typography';
+import { BodyText, Clarification, NormalText } from '../components/ui/Typography';
+import { SectionDivider } from '../components/ui/SectionDivider';
 import { GalleryCard } from '../components/features/GalleryCard';
 import { Modal } from '../components/ui/Modal';
 import Terminal from '../components/features/Terminal';
 import { terminalStore } from '../store/terminalStore';
+import { GALLERY_IMAGES } from '../constants';
+import { fetchRepoStats, RepoStats } from '../services/githubService';
+import { formatDate } from '../utils/dateUtils';
+import { MissionControlFrame } from '../components/features/MissionControlFrame';
 
 const Home: React.FC = () => {
   const [selectedImg, setSelectedImg] = useState<{ url: string; caption: string; id: string | number } | null>(null);
   const [isLaunching, setIsLaunching] = useState(terminalStore.activeProgram?.id === 'apollo11');
   const [hasAnimatedIn, setHasAnimatedIn] = useState(terminalStore.hasAnimatedIn);
+  const [repoStats, setRepoStats] = useState<RepoStats | null>(null);
   const controls = useAnimation();
 
   const heroGalleryImg = {
@@ -23,6 +29,14 @@ const Home: React.FC = () => {
     url: 'https://picsum.photos/seed/rocket/1280/720',
     caption: 'Advanced Rocket Simulation in Unity'
   };
+
+  useEffect(() => {
+    const loadStats = async () => {
+      const stats = await fetchRepoStats('Katniss218', 'HumanSpaceProgram');
+      setRepoStats(stats);
+    };
+    loadStats();
+  }, []);
 
   const handleProgramState = (isRunning: boolean, programId: string | null) => {
     setIsLaunching(isRunning && programId === 'apollo11');
@@ -45,6 +59,32 @@ const Home: React.FC = () => {
     }
   }, [isLaunching, controls]);
 
+  const handleNextImage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!selectedImg) return;
+    // Check if it's the hero image
+    if (selectedImg.id === 'hero-rocket') return;
+    
+    const currentIndex = GALLERY_IMAGES.findIndex(img => img.id === selectedImg.id);
+    if (currentIndex !== -1) {
+      const nextIndex = (currentIndex + 1) % GALLERY_IMAGES.length;
+      setSelectedImg(GALLERY_IMAGES[nextIndex]);
+    }
+  };
+
+  const handlePrevImage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!selectedImg) return;
+    // Check if it's the hero image
+    if (selectedImg.id === 'hero-rocket') return;
+
+    const currentIndex = GALLERY_IMAGES.findIndex(img => img.id === selectedImg.id);
+    if (currentIndex !== -1) {
+      const prevIndex = (currentIndex - 1 + GALLERY_IMAGES.length) % GALLERY_IMAGES.length;
+      setSelectedImg(GALLERY_IMAGES[prevIndex]);
+    }
+  };
+
   return (
     <motion.div className="relative" animate={controls}>
       {/* Shared Background for Hero and Top of Next Section */}
@@ -60,22 +100,29 @@ const Home: React.FC = () => {
       </div>
 
       {/* Hero Section */}
-      <div className="relative pt-20 min-h-[85vh] flex items-center justify-center overflow-hidden">
+      <div className="relative pt-20 min-h-[70vh] flex flex-col items-center justify-center overflow-hidden">
         {/* Content */}
         <Container className="relative z-10 text-center">
 
-          <div className="animate-float mb-4 mt-8">
-            <h1 className="text-6xl md:text-8xl font-logo font-black tracking-tighter text-white uppercase drop-shadow-2xl">
+          <div className="animate-float mt-10 mb-14">
+            <h1 className="text-6xl md:text-8xl font-logo font-black tracking-tighter text-white uppercase drop-shadow-2xl relative inline-block">
               Human Space <br/><span className="text-space-accent">Program</span>
+              
+              {/* Integrated Alpha Badge */}
+              <div className="absolute -bottom-2 -right-4 md:-right-8 rotate-[-6deg]">
+                <div className="bg-space-accent text-space-950 text-xs md:text-sm font-bold px-3 py-1 rounded-sm shadow-lg border-2 border-white/20 uppercase tracking-widest transform hover:scale-110 transition-transform cursor-default">
+                  Alpha v0.1.0
+                </div>
+              </div>
             </h1>
           </div>
          
-          <p>
-            A realistic, open-source spaceflight simulator. <br/>
+          <p className="font-display text-xl md:text-2xl font-light text-gray-300 max-w-2xl mx-auto leading-relaxed mb-8">
+            Hi, I'm Katniss, I hope you like my little open-source spaceflight simulator. <br/>
             Design, launch, and explore with no limits.
           </p>
 
-          <div className="mt-6 flex flex-col sm:flex-row justify-center gap-4">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 mb-12">
             <Link to="/download">
               <Button className="w-full sm:w-auto">
                 Download Now
@@ -88,40 +135,52 @@ const Home: React.FC = () => {
             </Link>
           </div>
 
-          {/* Mission Control Terminal */}
-          <motion.div 
-            initial={hasAnimatedIn ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: hasAnimatedIn ? 0 : 0.6 }}
-            onAnimationComplete={() => {
-              terminalStore.setHasAnimatedIn(true);
-              setHasAnimatedIn(true);
-            }}
-            className="mt-6 max-w-lg mx-auto h-[40vh] min-h-[300px]"
-          >
-            <Terminal onProgramStateChange={handleProgramState} />
-          </motion.div>
+          {/* Social Proof */}
+          <div className="flex flex-wrap justify-center gap-6 md:gap-12 opacity-70">
+            <div className="flex items-center gap-2 text-sm font-mono text-gray-400" title={`Created: ${repoStats ? formatDate(repoStats.createdAt) : '...'}`}>
+              <Calendar className="w-4 h-4" />
+              <span>{repoStats ? new Date(repoStats.createdAt).getFullYear() : '2022'}</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm font-mono text-gray-400">
+              <Users className="w-4 h-4" />
+              <span>{repoStats?.contributors ? `${repoStats.contributors} Contributors` : 'Contributors'}</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm font-mono text-gray-400" title={`Last Commit: ${repoStats ? formatDate(repoStats.lastCommitDate) : '...'}`}>
+              <GitCommit className="w-4 h-4" />
+              <span>{repoStats ? `Updated ${formatDate(repoStats.lastCommitDate)}` : 'Active Development'}</span>
+            </div>
+            <div className="flex items-center gap-2 text-sm font-mono text-gray-400">
+              <Scale className="w-4 h-4" />
+              <span>AGPLv3 Licensed</span>
+            </div>
+          </div>
+
         </Container>
       </div>
 
       {/* Info Sections */}
-      <Container className="relative z-10 py-32 space-y-24">
+      <Container className="relative z-10 py-24 space-y-32">
         
         {/* Goals Section */}
         <div>
-          <SubHeader>Our Mission</SubHeader>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            <div className="flex flex-col justify-center space-y-12 py-4">
+          <SectionDivider title="The Vision" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div className="flex flex-col justify-center space-y-12">
               <div>
-                <BodyText className="text-lg opacity-80 text-justify">
+                <BodyText className="text-lg opacity-80 text-justify mb-4">
                   Human Space Program aims to create a realistic spaceflight game with a relatively low barrier of entry that is easy to mod. 
                   Whether you're a veteran of other space sims or just like watching rockets explode, you'll find a new home here.
+                </BodyText>
+                <BodyText className="text-lg opacity-80 text-justify">
+                  We believe that the best way to explore the cosmos is together. That's why HSP is built from the ground up to be community-driven. 
+                  Every system, from the orbital mechanics to the rendering pipeline, is designed to be accessible, extensible, and transparent. 
+                  Join us in building the next generation of space exploration simulation.
                 </BodyText>
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-10">
                 {[
-                  { icon: <Heart className="w-5 h-5" />, title: "Free of Charge", desc: "HSP will always be free for everyone!" },
+                  { icon: <Heart className="w-5 h-5" />, title: "Free Forever", desc: "No DLCs, no microtransactions. Just space." },
                   { icon: <Code className="w-5 h-5" />, title: "Open Source", desc: "Contribute! Licensed under AGPLv3." },
                   { icon: <Zap className="w-5 h-5" />, title: "Highly Flexible", desc: "Replace any system using our modding API." },
                   { icon: <Rocket className="w-5 h-5" />, title: "Physics Driven", desc: "Built on a custom N-body physics engine." }
@@ -142,19 +201,50 @@ const Home: React.FC = () => {
             </div>
 
             <div className="relative group h-full min-h-[400px]">
-              <GalleryCard 
+              <MissionControlFrame 
                 img={heroGalleryImg} 
-                onClick={() => setSelectedImg(heroGalleryImg)} 
-                className="h-full w-full"
+                className="h-full w-full shadow-2xl"
               />
             </div>
+          </div>
+        </div>
+
+        {/* Mini Gallery */}
+        <div>
+          <SectionDivider 
+            title="Latest Captures" 
+            rightContent={
+              <Link to="/gallery" className="text-space-accent hover:text-white transition-colors flex items-center gap-2 text-sm font-bold uppercase tracking-widest">
+                View Full Gallery <ArrowRight className="w-4 h-4" />
+              </Link>
+            }
+          />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {GALLERY_IMAGES.slice(0, 4).map((img) => (
+              <motion.div
+                key={img.id}
+                whileHover={{ scale: 1.02 }}
+                className="aspect-square rounded-xl overflow-hidden cursor-pointer border border-white/10 relative group"
+                onClick={() => setSelectedImg(img)}
+              >
+                <img 
+                  src={img.url} 
+                  alt={img.caption} 
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  referrerPolicy="no-referrer"
+                />
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Maximize2 className="text-white w-6 h-6" />
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
 
         {/* Origins Section */}
         <Card className="text-center max-w-4xl mx-auto relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-space-accent/30 to-transparent"></div>
-          <SubHeader className="justify-center">The Origins of HSP</SubHeader>
+          <SectionDivider title="The Origins of HSP" />
           <div className="text-sm italic mb-12 opacity-90 leading-relaxed text-gray-400 font-light space-y-6 text-justify">
             <p>
               Human Space Program began in 2022 as a clean-slate project in Unity. Before that, I had spent years building mods for Kerbal Space Program—parts packs, camera tools for better video capture, and various gameplay extensions. That experience made it clear how difficult it was to update, restructure, or deeply extend an existing system without working around its architecture. I wanted something I could control fully, update cleanly, and design without compromise.
@@ -178,23 +268,72 @@ const Home: React.FC = () => {
             <Badge>Community Driven</Badge>
           </div>
         </Card>
-
       </Container>
 
-      <Modal 
-        isOpen={!!selectedImg} 
-        onClose={() => setSelectedImg(null)}
-        title={selectedImg?.caption}
-      >
+      {/* Custom Modal for Image Preview */}
+      <AnimatePresence>
         {selectedImg && (
-          <img 
-            src={selectedImg.url} 
-            alt={selectedImg.caption} 
-            className="w-full rounded-2xl shadow-2xl"
-            referrerPolicy="no-referrer"
-          />
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedImg(null)}
+              className="absolute inset-0 bg-black/90 backdrop-blur-xl"
+            />
+            
+            <motion.div
+              layoutId={`card-${selectedImg.id}`}
+              className="relative w-full max-w-6xl aspect-video bg-space-900 rounded-3xl overflow-hidden shadow-2xl z-10"
+            >
+              <motion.img 
+                layoutId={`img-${selectedImg.id}`}
+                src={selectedImg.url} 
+                alt={selectedImg.caption}
+                className="w-full h-full object-cover"
+                referrerPolicy="no-referrer"
+              />
+              
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent pointer-events-none" />
+              
+              <button 
+                onClick={(e) => { e.stopPropagation(); setSelectedImg(null); }}
+                className="absolute top-6 right-6 p-2 bg-black/20 hover:bg-black/40 rounded-full text-white/70 hover:text-white transition-colors z-20 backdrop-blur-md"
+              >
+                <X size={24} />
+              </button>
+
+              {/* Navigation Buttons */}
+              {selectedImg.id !== 'hero-rocket' && (
+                <>
+                  <button 
+                    onClick={handlePrevImage}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-black/20 hover:bg-black/50 rounded-full text-white/70 hover:text-white transition-colors z-20 backdrop-blur-md"
+                  >
+                    <ChevronLeft size={32} />
+                  </button>
+                  <button 
+                    onClick={handleNextImage}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-black/20 hover:bg-black/50 rounded-full text-white/70 hover:text-white transition-colors z-20 backdrop-blur-md"
+                  >
+                    <ChevronRight size={32} />
+                  </button>
+                </>
+              )}
+
+              <div className="absolute bottom-0 left-0 p-8 md:p-12 w-full">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
+                >
+                  <h2 className="text-3xl md:text-5xl font-display font-bold text-white mb-4">{selectedImg.caption}</h2>
+                </motion.div>
+              </div>
+            </motion.div>
+          </div>
         )}
-      </Modal>
+      </AnimatePresence>
     </motion.div>
   );
 };

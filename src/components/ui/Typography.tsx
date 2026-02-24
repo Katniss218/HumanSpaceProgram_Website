@@ -105,3 +105,4 @@ export const SubHeader: React.FC<{
 export const Clarification = Caption;
 export const BodyText = Body;
 export const NormalText = Body;
+export const HeroText = Hero;

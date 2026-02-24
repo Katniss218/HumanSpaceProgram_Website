@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Download as DownloadIcon, ExternalLink, MessageCircle, Star, BarChart, History } from 'lucide-react';
+import { Download as DownloadIcon, ExternalLink, MessageCircle, Star, BarChart, History, AlertTriangle } from 'lucide-react';
 import { DOWNLOAD_OPTIONS, DOWNLOAD_EXTRAS } from '../constants';
 import { Container } from '../components/ui/Container';
 import { Card, CardHeader } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { PageHeader, BodyText, Clarification, NormalText, SubHeader } from '../components/ui/Typography';
+import { PageHeader, BodyText, Clarification, NormalText } from '../components/ui/Typography';
 import { ActionItem } from '../components/ui/ActionItem';
 import { fetchRepoStats, RepoStats } from '../services/githubService';
 import { activeDownloadProvider, DownloadRelease, DownloadArtifact, OS } from '../services/downloadProvider';
 import SystemRequirements from '../components/features/SystemRequirements';
 import { Modal } from '../components/ui/Modal';
+import { formatDate } from '../utils/dateUtils';
+import { PortableQuickStart } from '../components/features/PortableQuickStart';
 
 const Download: React.FC = () => {
   const [latestRelease, setLatestRelease] = useState<DownloadRelease | null>(null);
@@ -58,6 +60,18 @@ const Download: React.FC = () => {
       />
 
       <Container className="pb-24 relative z-10">
+        
+        {/* Development Warning Banner */}
+        <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-4 mb-12 flex items-start gap-4">
+          <AlertTriangle className="w-6 h-6 text-yellow-500 shrink-0 mt-1" />
+          <div>
+            <h4 className="text-yellow-500 font-bold uppercase tracking-wider mb-1">Early Access / In Development</h4>
+            <BodyText className="text-yellow-200/80 text-sm">
+              Human Space Program is currently in active development. Builds may be unstable, contain bugs, or be missing features. 
+              Save data compatibility between versions is not guaranteed. Proceed with curiosity.
+            </BodyText>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch mb-24">
           {/* Left Column: Builds */}
@@ -65,20 +79,27 @@ const Download: React.FC = () => {
             <Card className="w-full flex flex-col">
               <CardHeader 
                 title="Downloads" 
-                subtitle={latestRelease ? `Latest Release: ${latestRelease.version} • ${new Date(latestRelease.releaseDate).toLocaleDateString()}` : 'Fetching latest release...'}
+                subtitle={latestRelease ? `Latest Release: ${latestRelease.version} • ${formatDate(latestRelease.releaseDate)}` : 'Fetching latest release...'}
               />
 
               <div className="space-y-3 flex-grow">
                 {DOWNLOAD_OPTIONS.map((option, index) => {
                   const info = getDownloadInfo(option.os);
+                  const isAvailable = !!info;
+                  
                   return (
                     <ActionItem
                       key={index}
-                      href={info?.downloadUrl || option.link}
+                      href={isAvailable ? info.downloadUrl : undefined}
                       icon={option.icon}
                       title={option.os}
-                      description={info ? `${latestRelease?.version} • ${(info.sizeBytes / (1024 * 1024)).toFixed(1)} MB` : `${option.extension} • ${option.size}`}
-                      rightIcon={<DownloadIcon />}
+                      description={
+                        isAvailable 
+                          ? `${latestRelease?.version} • ${(info.sizeBytes / (1024 * 1024)).toFixed(1)} MB` 
+                          : "Build not available for this platform yet."
+                      }
+                      rightIcon={isAvailable ? <DownloadIcon /> : <span className="text-xs font-mono text-gray-500 uppercase">Unavailable</span>}
+                      disabled={!isAvailable}
                     />
                   );
                 })}
@@ -151,6 +172,9 @@ const Download: React.FC = () => {
           </div>
         </div>
 
+        {/* Quick Start Guide */}
+        <PortableQuickStart />
+
         {/* System Requirements */}
         <SystemRequirements />
       </Container>
@@ -176,7 +200,7 @@ const Download: React.FC = () => {
                       <span className="px-2 py-0.5 bg-yellow-500/20 text-yellow-500 text-[10px] font-bold uppercase tracking-wider rounded-full">Pre-release</span>
                     )}
                   </div>
-                  <Clarification>{new Date(release.releaseDate).toLocaleDateString()}</Clarification>
+                  <Clarification>{formatDate(release.releaseDate)}</Clarification>
                 </div>
                 <Button 
                   variant="outline" 

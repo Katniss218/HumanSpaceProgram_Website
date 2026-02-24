@@ -1,17 +1,18 @@
 import React from 'react';
 import { Cpu, Zap } from 'lucide-react';
 import { SYSTEM_REQUIREMENTS } from '../../constants';
-import { SubHeader, Clarification, BodyText } from '../ui/Typography';
+import { Clarification, BodyText } from '../ui/Typography';
+import { SectionDivider } from '../ui/SectionDivider';
 
 const SystemRequirements: React.FC = () => {
   return (
     <div className="space-y-12">
-      <SubHeader icon={<Cpu />}>System Requirements</SubHeader>
+      <SectionDivider title="System Requirements" />
       
       <div className="space-y-8">
         {/* Minimum */}
         <div>
-          <Clarification className="block mb-4">Minimum Requirements</Clarification>
+          <Clarification className="block mb-4">Minimum</Clarification>
           <div className="flex flex-wrap lg:flex-nowrap gap-y-8">
             {Object.entries(SYSTEM_REQUIREMENTS.minimum).map(([key, value], idx) => (
               <div key={key} className={`flex-1 min-w-[150px] px-6 ${idx !== 0 ? 'lg:border-l border-white/5' : 'pl-0'}`}>
@@ -29,7 +30,7 @@ const SystemRequirements: React.FC = () => {
         {/* Recommended */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <Clarification className="text-space-accent block">Recommended Specs</Clarification>
+            <Clarification className="text-space-accent block">Recommended</Clarification>
             <Zap className="w-4 h-4 text-space-accent opacity-30" />
           </div>
           <div className="flex flex-wrap lg:flex-nowrap gap-y-8">

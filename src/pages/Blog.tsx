@@ -1,19 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import Markdown from 'react-markdown';
 import { fetchMarkdown } from '../services/githubService';
-import { Loader2, BookOpen, MessageSquare, ChevronDown, ChevronUp } from 'lucide-react';
+import { Loader2, BookOpen, MessageSquare } from 'lucide-react';
 import { BLOG_CONFIG, FAQ_DATA } from '../constants';
 import { Container } from '../components/ui/Container';
 import { Card } from '../components/ui/Card';
 import { PageHeader, Clarification } from '../components/ui/Typography';
 import { Toggle } from '../components/ui/Toggle';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const Blog: React.FC = () => {
   const [content, setContent] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<string>('qa');
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   useEffect(() => {
     const loadContent = async () => {
@@ -36,34 +34,26 @@ const Blog: React.FC = () => {
     loadContent();
   }, [activeTab]);
 
-  const toggleFaq = (index: number) => {
-    setOpenFaqIndex(openFaqIndex === index ? null : index);
-  };
-
   return (
     <div className="min-h-screen">
-      <div className="relative">
-        <PageHeader 
-          title="Project Updates"
-          subtitle="Latest news and frequently asked questions from the HSP team."
-        />
-        
-        <Container className="absolute inset-0 pointer-events-none flex items-center justify-end pt-20">
-          <div className="pointer-events-auto">
-            <Toggle 
-              className="w-full md:w-64"
-              value={activeTab}
-              onChange={setActiveTab}
-              options={[
-                { label: 'FAQ', value: 'qa', icon: <MessageSquare /> },
-                { label: 'Dev Blog', value: 'blog', icon: <BookOpen /> }
-              ]}
-            />
-          </div>
-        </Container>
-      </div>
+      <PageHeader 
+        title="Project Updates"
+        subtitle="Latest news and frequently asked questions from the HSP team."
+      />
+      
+      <Container className="max-w-4xl pb-24 relative z-10">
+        <div className="flex justify-center mb-8">
+          <Toggle 
+            className="w-full md:w-64"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              { label: 'FAQ', value: 'qa', icon: <MessageSquare /> },
+              { label: 'Dev Blog', value: 'blog', icon: <BookOpen /> }
+            ]}
+          />
+        </div>
 
-      <Container className="max-w-4xl pb-24 pt-12 relative z-10">
         <Card className="min-h-[500px] relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-space-accent/20 to-transparent"></div>
           
@@ -79,37 +69,23 @@ const Blog: React.FC = () => {
               </div>
             )
           ) : (
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-6">
               {FAQ_DATA.map((faq, index) => (
                 <div 
                   key={index} 
-                  className="border border-white/5 rounded-xl bg-space-800/30 overflow-hidden transition-colors hover:bg-space-800/50"
+                  className="bg-space-800/30 border border-white/5 rounded-xl p-6 hover:bg-space-800/50 transition-colors duration-300"
                 >
-                  <button
-                    onClick={() => toggleFaq(index)}
-                    className="w-full flex items-center justify-between p-3 text-left focus:outline-none"
-                  >
-                    <span className="text-sm text-white pr-8">{faq.question}</span>
-                    {openFaqIndex === index ? (
-                      <ChevronUp className="w-5 h-5 text-space-accent shrink-0" />
-                    ) : (
-                      <ChevronDown className="w-5 h-5 text-gray-500 shrink-0" />
-                    )}
-                  </button>
-                  <AnimatePresence>
-                    {openFaqIndex === index && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <div className="px-3 pb-3 text-sm text-gray-400 font-light leading-relaxed border-t border-white/5 pt-2">
-                          {faq.answer}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div className="flex items-start gap-4">
+                    <div className="text-space-accent font-mono font-bold text-lg opacity-50 select-none">Q.</div>
+                    <div className="space-y-3">
+                      <h3 className="text-lg font-bold text-white leading-snug">
+                        {faq.question}
+                      </h3>
+                      <div className="text-gray-400 font-light leading-relaxed text-sm border-l-2 border-white/10 pl-4">
+                        {faq.answer}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
