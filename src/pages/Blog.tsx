@@ -69,19 +69,21 @@ const Blog: React.FC = () => {
               </div>
             )
           ) : (
-            <div className="grid grid-cols-1 gap-6">
+            <div className="divide-y divide-white/5">
               {FAQ_DATA.map((faq, index) => (
                 <div 
                   key={index} 
-                  className="bg-space-800/30 border border-white/5 rounded-xl p-6 hover:bg-space-800/50 transition-colors duration-300"
+                  className="py-8 first:pt-0 last:pb-0 transition-colors duration-300 group"
                 >
-                  <div className="flex items-start gap-4">
-                    <div className="text-space-accent font-mono font-bold text-lg opacity-50 select-none">Q.</div>
-                    <div className="space-y-3">
-                      <h3 className="text-lg font-bold text-white leading-snug">
+                  <div className="flex items-start gap-6">
+                    <div className="text-space-accent font-mono text-lg opacity-30 select-none group-hover:opacity-60 transition-opacity">
+                      {String(index + 1).padStart(2, '0')}
+                    </div>
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-display text-white leading-tight tracking-tight">
                         {faq.question}
                       </h3>
-                      <div className="text-gray-400 font-light leading-relaxed text-sm border-l-2 border-white/10 pl-4">
+                      <div className="text-gray-400 font-light leading-relaxed text-sm border-l border-white/10 pl-6">
                         {faq.answer}
                       </div>
                     </div>

@@ -11,7 +11,6 @@ import { activeDownloadProvider, DownloadRelease, DownloadArtifact, OS } from '.
 import SystemRequirements from '../components/features/SystemRequirements';
 import { Modal } from '../components/ui/Modal';
 import { formatDate } from '../utils/dateUtils';
-import { PortableQuickStart } from '../components/features/PortableQuickStart';
 
 const Download: React.FC = () => {
   const [latestRelease, setLatestRelease] = useState<DownloadRelease | null>(null);
@@ -105,7 +104,29 @@ const Download: React.FC = () => {
                 })}
               </div>
 
-              <div className="mt-8 pt-8 border-t border-white/5">
+              {/* Quick Start Tip */}
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-xs font-bold text-white uppercase tracking-widest">Quick Start</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-[10px] font-mono text-gray-400">1</div>
+                  <span className="text-xs text-gray-300">Download .zip</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-[10px] font-mono text-gray-400">2</div>
+                  <span className="text-xs text-gray-300">Extract All <span className="text-space-accent font-bold">(!)</span></span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 rounded-full bg-white/5 flex items-center justify-center text-[10px] font-mono text-gray-400">3</div>
+                  <span className="text-xs text-gray-300">Run .exe</span>
+                </div>
+              </div>
+              <p className="mt-4 text-[11px] text-gray-500 leading-relaxed italic">
+                HSP is portable. Always extract the zip before running to avoid asset loading errors.
+              </p>
+
+              <div className="mt-6 pt-6 border-t border-white/5">
                 <Button 
                   variant="outline" 
                   className="w-full flex items-center justify-center gap-2"
@@ -171,9 +192,6 @@ const Download: React.FC = () => {
             </Card>
           </div>
         </div>
-
-        {/* Quick Start Guide */}
-        <PortableQuickStart />
 
         {/* System Requirements */}
         <SystemRequirements />

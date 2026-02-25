@@ -28,12 +28,8 @@ export interface Pillar {
   title: string;
   statement: string;
   highlights: string[];
-  details: {
-    text: string[];
-    enables: string;
-    diagram?: React.ReactNode;
-  };
   icon: React.ReactNode;
+  content: React.ReactNode;
 }
 
 export interface ComparisonItem {

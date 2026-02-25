@@ -3,7 +3,7 @@ import { ArrowRight, Code, Heart, Zap, Rocket, Terminal as TerminalIcon, Chevron
 import { motion, useAnimation, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Container } from '../components/ui/Container';
-import { Card } from '../components/ui/Card';
+import { Card, CardHeader } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { BodyText, Clarification, NormalText } from '../components/ui/Typography';
@@ -104,20 +104,20 @@ const Home: React.FC = () => {
         {/* Content */}
         <Container className="relative z-10 text-center">
 
-          <div className="animate-float mt-10 mb-14">
-            <h1 className="text-6xl md:text-8xl font-logo font-black tracking-tighter text-white uppercase drop-shadow-2xl relative inline-block">
+          <div className="animate-float mt-24 mb-14">
+            <h1 className="text-5xl md:text-7xl font-logo font-black tracking-tighter text-white uppercase drop-shadow-2xl relative inline-block">
               Human Space <br/><span className="text-space-accent">Program</span>
               
               {/* Integrated Alpha Badge */}
               <div className="absolute -bottom-2 -right-4 md:-right-8 rotate-[-6deg]">
-                <div className="bg-space-accent text-space-950 text-xs md:text-sm font-bold px-3 py-1 rounded-sm shadow-lg border-2 border-white/20 uppercase tracking-widest transform hover:scale-110 transition-transform cursor-default">
+                <div className="bg-yellow-500 text-space-950 text-xs md:text-sm font-bold px-3 py-1 rounded-full shadow-lg smallcaps tracking-widest transform hover:scale-110 transition-transform cursor-default">
                   Alpha v0.1.0
                 </div>
               </div>
             </h1>
           </div>
          
-          <p className="font-display text-xl md:text-2xl font-light text-gray-300 max-w-2xl mx-auto leading-relaxed mb-8">
+          <p className="font-display text-base md:text-lg font-light text-gray-300 max-w-2xl mx-auto leading-relaxed mb-8">
             Hi, I'm Katniss, I hope you like my little open-source spaceflight simulator. <br/>
             Design, launch, and explore with no limits.
           </p>
@@ -168,13 +168,12 @@ const Home: React.FC = () => {
             <div className="flex flex-col justify-center space-y-12">
               <div>
                 <BodyText className="text-lg opacity-80 text-justify mb-4">
-                  Human Space Program aims to create a realistic spaceflight game with a relatively low barrier of entry that is easy to mod. 
-                  Whether you're a veteran of other space sims or just like watching rockets explode, you'll find a new home here.
+                  Human Space Program aims to create a realistic spaceflight game, with a relatively low barrier of entry, that is easy to mod. 
+                  Whether you're a veteran of other space sims or like real rockets, you might find your new home here.
                 </BodyText>
                 <BodyText className="text-lg opacity-80 text-justify">
-                  We believe that the best way to explore the cosmos is together. That's why HSP is built from the ground up to be community-driven. 
-                  Every system, from the orbital mechanics to the rendering pipeline, is designed to be accessible, extensible, and transparent. 
-                  Join us in building the next generation of space exploration simulation.
+                  The end goal is to have a game that combines base building (factorio-esque), vehicle and ground support equipment design, and piloting the previously designed vehicles, in a way that is easy to mod, facilitating a healthy community. <br/>
+                  I hope that by building on the shoulders of people who came before us - we can help inspire the future generations, build understanding of real life systems and processes, and have fun while doing so.
                 </BodyText>
               </div>
               
@@ -244,28 +243,32 @@ const Home: React.FC = () => {
         {/* Origins Section */}
         <Card className="text-center max-w-4xl mx-auto relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-space-accent/30 to-transparent"></div>
-          <SectionDivider title="The Origins of HSP" />
+          <CardHeader 
+            title="The Origins of HSP" 
+          />
           <div className="text-sm italic mb-12 opacity-90 leading-relaxed text-gray-400 font-light space-y-6 text-justify">
             <p>
-              Human Space Program began in 2022 as a clean-slate project in Unity. Before that, I had spent years building mods for Kerbal Space Program—parts packs, camera tools for better video capture, and various gameplay extensions. That experience made it clear how difficult it was to update, restructure, or deeply extend an existing system without working around its architecture. I wanted something I could control fully, update cleanly, and design without compromise.
+              The story of Human Space Program can be traced back to the year 2020, when, after many years of watching other people's cinematic videos, I decided to try and make one myself. The Saturn mission was relatively well received, and I followed it up with my Uranus video 5 months later, and the Neptune video, 2.5 years later. <br/>
+              During that time, I spent countless hours playing and making mods for the game Kerbal Space Program - parts packs, planet textures, camera tools, Cape Canaveral, Baikonur, and more.
             </p>
             <p>
-              The first concrete milestone was a gravity simulator combined with a solar-system-scale rendering and math prototype, initially built using floating-point precision. From the beginning, the project required double precision and careful performance considerations, because I did not have high-end hardware available. Accuracy and efficiency were not optional later goals—they were constraints from day one.
+              And one thing that always annoyed me was how difficult it was to do all of that. I encountered issues with like every system I tried to mod: animations with multiple MODEL{}s, exporters, terrain colliders, shader transparency and weird PBR, normalmaps, custom particles, and so so many more... <br/>
+              During that time, I repeatedly thought to myself "What if I made my own simulator... Could that work?" And the more I thought about it, the more possible it felt.
             </p>
             <p>
-              The original intent was to build a visually impressive, mechanically solid foundation that would be easy to extend and mod. That meant reusable systems, minimal coupling, developer utilities, and treating extensibility as a core design principle. I also wanted freedom to experiment—terrain systems, voxel-based surfaces for asteroid mining concepts, path-driven motion for recording, and other tools for content creation.
+              One day, in April 2023, I opened up Unity to play around with the idea, to see if it would even be feasible. And to see if any of the weird choices I encountered as a modder were substantiated [spoiler: some were, and some were not]. <br/>
+              Having already had around 3 years of experience with Unity, and something like 6 years of experience with programming in general, it felt like it was definitely possible in theory, although certainly a monumental task for a team of... one. <br/>
+              The original intent was to build a visually impressive, mechanically solid foundation that would be easy to extend and mod, and that I would use to record further cinematic videos. That meant encapsulated, self-contained systems, minimal coupling, developer utilities, and treating extensibility as a core design principle. I also wanted freedom to experiment - terrain systems, voxel-based surfaces for asteroid mining concepts, path-driven motion for recording, and other tools for content creation.
             </p>
             <p>
-              Visual fidelity—PBR rendering, terrain detail, volumetric atmospheres, particles, clouds, and effects—came later. As the mechanics solidified, the project expanded naturally. What began as a simulator gradually grew into a full game framework.
+              The first concrete milestone I had was a working gravity simulator combined with a 64-bit solar-system-scale rendering and math prototype. Visuals - like PBR rendering, terrain detail, volumetric atmospheres, particles, clouds, and other - would come later, the core was more important to get right. And as the mechanics solidified, the project expanded naturally. <br/>
+              I've gathered a lot of hands-on experience with the same kinds of limitations that people before me also had to deal with. But now, having insight and lessons from the past, and not having to worry about deadlines or any other corporate shtuff, I felt like I could do better. Of course, it wasn't always smooth sailing - for example, I reworked how vehicles (rockets/etc) are structured internally 3 times, and I'm pretty sure I have a few gray hairs due to how Unity handles its serialization systems... <br/>
+              But ultimately, what began as a simple video-making tool, gradually grew into a full modular game framework.
             </p>
             <p>
-              The early estimate assumed a limited visual demo. Scope expansion and unforeseen challenges significantly changed that timeline. Over time, it became clear that the foundations were strong enough to support a complete game. The project evolved from a technical tool into something intended as a long-term flagship effort—while still feeling fundamentally like a simulator and sandbox.
+              And this, having spent god only knows how many hours on it, is where we stand now. <br/>
+              The demo here is fully playable, (hopefully) working, and has most of the core systems implemented. It's just... a little shallow, and lacks polish.
             </p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-8">
-            <Badge>Est. 2022</Badge>
-            <Badge>Passion Project</Badge>
-            <Badge>Community Driven</Badge>
           </div>
         </Card>
       </Container>
